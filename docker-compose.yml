@@ -1,0 +1,36 @@
+# Боевой запуск платформы с PostgreSQL.
+#   docker compose up --build
+#   затем наполнить демо-данными:
+#   docker compose exec app python -m vulnmgr seed
+# Веб-интерфейс: http://localhost:8000/
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vulnmgr
+      POSTGRES_PASSWORD: vulnmgr
+      POSTGRES_DB: vulnmgr
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vulnmgr"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vulnmgr:latest
+    environment:
+      VULNMGR_DATABASE_URL: postgresql+asyncpg://vulnmgr:vulnmgr@db:5432/vulnmgr
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
