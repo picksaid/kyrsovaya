@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vulnmgr — панель управления уязвимостями</title>
+  <style>
+    :root { --bg:#f4f6f8; --card:#fff; --ink:#1f2933; --muted:#69707a; --accent:#2e5266; }
+    * { box-sizing:border-box; }
+    body { font-family:"Segoe UI",Roboto,Arial,sans-serif; margin:0; background:var(--bg);
+           color:var(--ink); line-height:1.5; }
+    header { background:linear-gradient(135deg,#2e5266,#52739a); color:#fff; padding:28px 40px; }
+    header h1 { margin:0 0 4px; font-size:22px; }
+    header .meta { font-size:13px; opacity:.85; }
+    main { padding:26px 40px 60px; max-width:1120px; margin:0 auto; }
+    .cards { display:flex; gap:13px; flex-wrap:wrap; margin-bottom:24px; }
+    .card { flex:1 1 130px; background:var(--card); border-radius:10px; padding:15px;
+            box-shadow:0 1px 3px rgba(0,0,0,.08); text-align:center; }
+    .card .num { font-size:26px; font-weight:700; }
+    .card .lbl { font-size:12px; color:var(--muted); margin-top:3px; }
+    h2 { font-size:18px; border-bottom:2px solid #e2e6ea; padding-bottom:7px; margin-top:28px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; background:var(--card);
+            border-radius:10px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+    th,td { text-align:left; padding:8px 11px; border-bottom:1px solid #eef1f4; }
+    th { background:#eef2f5; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+    .badge { color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .score { font-weight:700; }
+    .st { font-size:12px; color:var(--muted); }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding:18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Платформа управления уязвимостями</h1>
+    <div class="meta">vulnmgr 1.0 · активов: {{ assets_total }} · уязвимостей: {{ vulns_total }}
+      · находок: {{ findings_total }}</div>
+  </header>
+  <main>
+    <h2>Уязвимости по критичности</h2>
+    <div class="cards">
+      {% for sev in ["critical","high","medium","low","none"] %}
+      <div class="card">
+        <div class="num" style="color: {{ severity_colors[sev] }}">{{ severity[sev] }}</div>
+        <div class="lbl">{{ sev }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <h2>Находки по статусу</h2>
+    <div class="cards">
+      {% for st, n in statuses.items() %}
+      <div class="card"><div class="num">{{ n }}</div><div class="lbl">{{ st }}</div></div>
+      {% endfor %}
+    </div>
+
+    <h2>Приоритетные находки</h2>
+    <table>
+      <tr><th>Приоритет</th><th>CVE</th><th>CVSS</th><th>Актив</th>
+          <th>Окружение</th><th>Статус</th></tr>
+      {% for f in findings %}
+      <tr>
+        <td><span class="badge" style="background: {{ priority_colors[f.priority_label.value] }}">
+          {{ f.priority_label.value }}</span> <span class="score">{{ f.priority_score }}</span></td>
+        <td>{{ f.cve_id }}</td>
+        <td>{{ f.vulnerability.cvss_score }} ({{ f.vulnerability.severity.value }})</td>
+        <td>{{ f.asset.name }} <span class="st">{{ f.asset.vendor }}/{{ f.asset.product }}
+          {{ f.asset.version }}</span></td>
+        <td>{{ f.asset.environment.value }}</td>
+        <td>{{ f.status.value }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Находок нет. Загрузите уязвимости и запустите сканирование.</td></tr>
+      {% endfor %}
+    </table>
+  </main>
+  <footer>vulnmgr — платформа управления уязвимостями (курсовой проект, вариант 4).</footer>
+</body>
+</html>
